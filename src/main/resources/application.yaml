@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: study-assistant
+  datasource:
+    url: jdbc:postgresql://localhost:5432/study_assistant
+    username: postgres
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update

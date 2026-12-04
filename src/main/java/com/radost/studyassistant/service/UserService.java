@@ -29,7 +29,7 @@ public class UserService {
         if (userRepository.existsByEmail(request.email())) {
             throw new ConflictException("A user with this email already exists.");
         }
-        User saved = userRepository.save(new User(request.username(), request.email(), Role.USER));
+        User saved = userRepository.save(new User(request.username(), request.password(), request.email(), Role.USER));
         return userMapper.toDTO(saved);
     }
 
@@ -43,5 +43,12 @@ public class UserService {
     @Transactional(readOnly = true)
     public List<UserDTO> list() {
         return userRepository.findAll().stream().map(userMapper::toDTO).toList();
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User with " + id + " not found."));
+        userRepository.deleteById(id);
     }
 }

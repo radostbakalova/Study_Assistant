@@ -18,7 +18,7 @@ public class Material {
     @Column(name = "title")
     private String title;
 
-    @Column(columnDefinition = "text")
+    @Column(columnDefinition = "TEXT")
     private String content;
 
     public Material(User owner, String title, String content) {

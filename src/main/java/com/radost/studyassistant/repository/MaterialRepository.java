@@ -10,6 +10,7 @@ import java.util.Optional;
 @Repository
 public interface MaterialRepository extends JpaRepository<Material, Long> {
 
-    List<Material> findByUserId(Long userId);
-    Optional<Material> findByIdAndUserId(Long id, Long userId);
+    List<Material> findByOwnerId(Long ownerId);
+    Optional<Material> findByIdAndOwnerId(Long id, Long ownerId);
+    boolean existsByOwnerIdAndTitle(Long ownerId, String title);
 }

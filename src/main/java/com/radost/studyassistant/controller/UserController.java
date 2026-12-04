@@ -1,14 +1,12 @@
-package com.radost.studyassistant.user;
+package com.radost.studyassistant.controller;
 
 import com.radost.studyassistant.model.dto.CreateUserRequest;
 import com.radost.studyassistant.model.dto.UserDTO;
-import com.radost.studyassistant.model.entity.User;
 import com.radost.studyassistant.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -35,5 +33,11 @@ public class UserController {
     @GetMapping
     public List<UserDTO> list() {
         return userService.list();
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        userService.delete(id);
     }
 }

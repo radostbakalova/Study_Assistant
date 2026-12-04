@@ -27,7 +27,7 @@ public class User {
 
     public User() {}
 
-    public User(Long id, String username, String passwordHash, String email, Role role) {
+    public User(String username, String passwordHash, String email, Role role) {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("Username cannot be blank.");
         }
@@ -63,7 +63,9 @@ public class User {
         this.id = id;
     }
 
-    public void setUsername(String username) { this.username = username; }
+    public void setUsername(String username) {
+        this.username = username;
+    }
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;

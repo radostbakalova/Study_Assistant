@@ -20,9 +20,16 @@ public class PendingQuizStore {
         quizzes.put(quiz.id(), quiz);
     }
 
-    public Optional<GeneratedQuiz> find(String id) {
-        return Optional.ofNullable(quizzes.get(id))
-                .filter(q -> q.createdAt().plus(TTL).isAfter(Instant.now()));
+    public Optional<GeneratedQuiz> take(String id, Long userId) {
+        GeneratedQuiz quiz = quizzes.get(id);
+        if (quiz == null || !quiz.userId().equals(userId) || isExpired(quiz)) {
+            return Optional.empty();
+        }
+        return quizzes.remove(id, quiz) ? Optional.of(quiz) : Optional.empty();
+    }
+
+    private boolean isExpired(GeneratedQuiz quiz) {
+        return quiz.createdAt().plus(TTL).isBefore(Instant.now());
     }
 
     public void remove(String id) {

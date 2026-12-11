@@ -4,11 +4,12 @@ import com.radost.studyassistant.exception.ConflictException;
 import com.radost.studyassistant.exception.DuplicateResourceException;
 import com.radost.studyassistant.exception.ResourceNotFoundException;
 import com.radost.studyassistant.mapper.MaterialMapper;
-import com.radost.studyassistant.model.dto.CreateMaterialRequest;
+import com.radost.studyassistant.model.request.CreateMaterialRequest;
 import com.radost.studyassistant.model.dto.MaterialDTO;
 import com.radost.studyassistant.model.entity.Material;
 import com.radost.studyassistant.model.entity.Progress;
 import com.radost.studyassistant.model.entity.User;
+import com.radost.studyassistant.model.request.UpdateMaterialRequest;
 import com.radost.studyassistant.repository.MaterialRepository;
 import com.radost.studyassistant.repository.ProgressRepository;
 import com.radost.studyassistant.repository.UserRepository;
@@ -61,6 +62,23 @@ public class MaterialService {
         return materialRepository.findByOwnerId(ownerId).stream()
                 .map(materialMapper::toDTO)
                 .toList();
+    }
+
+    @Transactional
+    public MaterialDTO update(Long materialId, Long ownerId, UpdateMaterialRequest request) {
+        Material material = materialRepository.findByIdAndOwnerId(materialId, ownerId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Material with " + materialId + " not found for user with " + ownerId));
+        if (!material.getVersion().equals(request.version())) {
+            throw new ConflictException("The material was changed since you loaded it. Reload and try again.");
+        }
+        if (!material.getTitle().equals(request.title())
+                && materialRepository.existsByOwnerIdAndTitle(ownerId, request.title())) {
+            throw new DuplicateResourceException("A material with this title already exists.");
+        }
+        material.setTitle(request.title());
+        material.setContent(request.content());
+        return materialMapper.toDTO(materialRepository.saveAndFlush(material));
     }
 
     @Transactional

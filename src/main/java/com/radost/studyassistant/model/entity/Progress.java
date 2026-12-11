@@ -9,6 +9,9 @@ public class Progress {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    private Long version;
+
     @Column
     private String topic;
 
@@ -81,7 +84,7 @@ public class Progress {
 
     public void recordResult(int score) {
         this.lastScore = score;
-        this.bestScore = Math.max(lastScore, bestScore);
+        this.bestScore = bestScore == null ? score : Math.max(lastScore, bestScore);
         this.attempts++;
     }
 }

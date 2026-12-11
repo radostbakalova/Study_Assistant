@@ -1,6 +1,6 @@
 package com.radost.studyassistant.mapper;
 
-import com.radost.studyassistant.model.dto.CreateUserRequest;
+import com.radost.studyassistant.model.request.CreateUserRequest;
 import com.radost.studyassistant.model.dto.UserDTO;
 import com.radost.studyassistant.model.entity.Role;
 import com.radost.studyassistant.model.entity.User;
@@ -14,7 +14,7 @@ public class UserMapper {
         return new UserDTO(user.getId(), user.getUsername(), user.getEmail(), user.getRole());
     }
 
-    public User toEntity(CreateUserRequest request, Role role) {
-        return new User(request.username(), request.password(), request.email(), role);
+    public User toEntity(CreateUserRequest request, String passwordHash, Role role) {
+        return new User(request.username(), passwordHash, request.email(), role);
     }
 }

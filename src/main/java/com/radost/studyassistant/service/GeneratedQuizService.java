@@ -5,7 +5,8 @@ import com.radost.studyassistant.generator.QuizGenerator;
 import com.radost.studyassistant.mapper.GeneratedQuizMapper;
 import com.radost.studyassistant.model.dto.GeneratedQuizDTO;
 import com.radost.studyassistant.model.dto.QuizResultDTO;
-import com.radost.studyassistant.model.dto.SubmitQuizRequest;
+import com.radost.studyassistant.model.request.GenerateQuizRequest;
+import com.radost.studyassistant.model.request.SubmitQuizRequest;
 import com.radost.studyassistant.model.entity.GeneratedQuestion;
 import com.radost.studyassistant.model.entity.GeneratedQuiz;
 import com.radost.studyassistant.model.entity.Material;
@@ -41,12 +42,12 @@ public class GeneratedQuizService {
         this.quizMapper = quizMapper;
     }
 
-    @Transactional(readOnly = true)
-    public GeneratedQuizDTO generate(Long userId, Long materialId) {
+    //@Transactional(readOnly = true)
+    public GeneratedQuizDTO generate(Long userId, Long materialId, GenerateQuizRequest request) {
         Material material = findMaterial(userId, materialId);
 
         List<GeneratedQuestion> questions =
-                quizGenerator.generate(material.getTitle(), material.getContent());
+                quizGenerator.generate(material.getTitle(), material.getContent(), request.numberOfQuestions());
         if (questions.isEmpty()) {
             throw new IllegalStateException("The generator returned no questions.");
         }
@@ -57,10 +58,9 @@ public class GeneratedQuizService {
         return quizMapper.toDTO(quiz, material.getTitle());
     }
 
-    @Transactional
+    //@Transactional
     public QuizResultDTO submit(Long userId, String quizId, SubmitQuizRequest request) {
-        GeneratedQuiz quiz = store.find(quizId)
-                .filter(q -> q.userId().equals(userId))
+        GeneratedQuiz quiz = store.take(quizId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Quiz not found or expired."));
         Material material = findMaterial(userId, quiz.materialId());
 

@@ -1,4 +1,4 @@
-package com.radost.studyassistant.model.dto;
+package com.radost.studyassistant.model.request;
 
 import jakarta.validation.constraints.NotNull;
 

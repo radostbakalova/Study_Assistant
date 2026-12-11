@@ -3,7 +3,7 @@ package com.radost.studyassistant.service;
 import com.radost.studyassistant.exception.ConflictException;
 import com.radost.studyassistant.exception.ResourceNotFoundException;
 import com.radost.studyassistant.mapper.UserMapper;
-import com.radost.studyassistant.model.dto.CreateUserRequest;
+import com.radost.studyassistant.model.request.CreateUserRequest;
 import com.radost.studyassistant.model.dto.UserDTO;
 import com.radost.studyassistant.model.entity.Role;
 import com.radost.studyassistant.model.entity.User;
@@ -28,6 +28,9 @@ public class UserService {
     public UserDTO create(CreateUserRequest request) {
         if (userRepository.existsByEmail(request.email())) {
             throw new ConflictException("A user with this email already exists.");
+        }
+        if (userRepository.existsByUsername(request.username())) {
+            throw new ConflictException("A user with this username already exists.");
         }
         User saved = userRepository.save(new User(request.username(), request.password(), request.email(), Role.USER));
         return userMapper.toDTO(saved);
